@@ -67,6 +67,28 @@ class Pandas(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_range("EuroT2Calendar", "2026-01-01", "2029-06-30")
 
+    def test_check_range_names_the_full_set_only_where_it_covers(self):
+        from pandas_holiday_calendars import _full
+        for cal in ("EuroT2Calendar", "EnglandWalesCalendar"):
+            with self.assertRaises(ValueError) as cm:
+                check_range(cal, "2020-01-01", "2029-06-30")
+            self.assertIn(_full.ERROR_URL, str(cm.exception))
+        for cal, a, b in (("NYSECalendar", "2049-01-01", "2051-01-01"), ("EuroT2Calendar", "2050-01-01", "2051-01-01"),
+                          ("FederalReserveCalendar", "1999-01-01", "2000-06-30")):
+            with self.assertRaises(ValueError) as cm:
+                check_range(cal, a, b)
+            self.assertNotIn("buy.polar.sh", str(cm.exception))
+
+    def test_info(self):
+        from pandas_holiday_calendars import _full, info
+        text = info()
+        for name in COVERAGE:
+            self.assertIn(name, text)
+        self.assertIn(_full.INFO_URL, text)
+        for cur in ("GBP", "EUR"):
+            for y in range(2026, 2029):
+                self.assertTrue(_full.covers(cur, y))
+
     def test_out_of_coverage_is_silent_in_pandas(self):
         # why check_range exists: Good Friday 2029-03-30 is simply treated as a business day
         self.assertEqual(pd.Timestamp("2029-04-02") - 1 * business_day("EuroT2Calendar"), pd.Timestamp("2029-03-30"))

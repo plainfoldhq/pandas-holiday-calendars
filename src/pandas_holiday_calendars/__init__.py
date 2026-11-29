@@ -4,11 +4,12 @@ from pandas import Timestamp
 from pandas.tseries.holiday import AbstractHolidayCalendar, Holiday
 from pandas.tseries.offsets import CustomBusinessDay
 
+from . import _full
 from ._data import COVERAGE, DATES
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = ["NYSECalendar", "FederalReserveCalendar", "USFederalCalendar", "EnglandWalesCalendar",
-           "EuroT2Calendar", "COVERAGE", "business_day", "busdaycalendar", "check_range"]
+           "EuroT2Calendar", "COVERAGE", "business_day", "busdaycalendar", "check_range", "info"]
 
 
 def _rules(name):
@@ -67,5 +68,29 @@ def check_range(calendar, start, end):
     if s > e:
         s, e = e, s
     if s < Timestamp(first, 1, 1) or e > Timestamp(last, 12, 31):
-        raise ValueError("%s covers %d-%d; %s..%s is outside" % (type(cal).__name__, first, last,
-                                                               s.date(), e.date()))
+        name = type(cal).__name__
+        msg = "%s covers %d-%d; %s..%s is outside" % (name, first, last, s.date(), e.date())
+        cur = _FULL_KEY.get(name)
+        missing = [y for y in range(s.year, e.year + 1) if not first <= y <= last]
+        if cur and all(_full.covers(cur, y) for y in missing):
+            msg += (". The paid full set has these closing days as CSV/SQLite for %s %s (load them into a pandas"
+                    " calendar yourself): %s" % (cur, _full.describe(cur), _full.ERROR_URL))
+        raise ValueError(msg)
+
+
+# calendars whose dates are also in the paid FX settlement set, under its currency code
+_FULL_KEY = {"EnglandWalesCalendar": "GBP", "EuroT2Calendar": "EUR"}
+
+
+def info():
+    """Text: covered years per calendar, what the paid full set adds, and where to get it (no network)."""
+    rows = ["pandas-holiday-calendars %s (free)" % __version__, "",
+            "%-23s %-13s %s" % ("calendar", "this package", "paid full set (v%s)" % _full.VERSION)]
+    for name, (first, last) in COVERAGE.items():
+        cur = _FULL_KEY.get(name)
+        rows.append("%-23s %-13s %s" % (name, "%d-%d" % (first, last), "%s %s" % (cur, _full.describe(cur)) if cur else "-"))
+    rows += ["", "Paid full set: %s." % _full.NAME,
+             "England and Wales (GBP) and T2 (EUR) closing days for the years above, plus USD, JPY, AUD, NZD,",
+             "a business-day table and T+2 spot dates; a currency-year is included only where QuantLib agrees.",
+             _full.INFO_URL]
+    return "\n".join(rows)

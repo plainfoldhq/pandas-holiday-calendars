@@ -59,7 +59,7 @@ class Readme(unittest.TestCase):
         self.assertEqual(pd.Timestamp("2029-04-02") - 1 * t2, pd.Timestamp("2029-03-30"))
         with self.assertRaises(ValueError) as cm:
             check_range("EuroT2Calendar", "2026-01-01", "2029-06-30")
-        self.assertEqual(str(cm.exception), "EuroT2Calendar covers 2026-2028; 2026-01-01..2029-06-30 is outside")
+        self.assertTrue(str(cm.exception).startswith("EuroT2Calendar covers 2026-2028; 2026-01-01..2029-06-30 is outside. The paid full set has "))
 
 
 if __name__ == "__main__":

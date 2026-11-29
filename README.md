@@ -120,10 +120,10 @@ Guard your date range:
 ```python
 from pandas_holiday_calendars import check_range
 check_range("EuroT2Calendar", "2026-01-01", "2029-06-30")
-# ValueError: EuroT2Calendar covers 2026-2028; 2026-01-01..2029-06-30 is outside
+# ValueError: EuroT2Calendar covers 2026-2028; 2026-01-01..2029-06-30 is outside. The paid full set has ...
 ```
 
-`check_range` returns `None` when the whole range is covered.
+`check_range` returns `None` when the whole range is covered. For England and Wales and T2 the message also says when the paid FX settlement set has the missing years (it links only then); `python -m pandas_holiday_calendars info` prints the coverage of both. The package makes no network calls.
 
 ## Data sources and testing
 
