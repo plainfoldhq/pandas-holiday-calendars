@@ -7,7 +7,7 @@ from pandas.tseries.offsets import CustomBusinessDay
 from . import _full
 from ._data import COVERAGE, DATES
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 __all__ = ["NYSECalendar", "FederalReserveCalendar", "USFederalCalendar", "EnglandWalesCalendar",
            "EuroT2Calendar", "COVERAGE", "business_day", "busdaycalendar", "check_range", "info"]
 

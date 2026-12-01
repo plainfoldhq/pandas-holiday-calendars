@@ -161,6 +161,29 @@ These are paid products by Plainfold:
 - World Stock Exchange Holidays + Trading Hours 2000-2050 (24 exchanges): https://buy.polar.sh/polar_cl_8VwWMpQhsLCYXsPRdkmYGjbJzuzlHQB9Ul3GC3dlJW7?utm_source=readme&utm_medium=readme&utm_campaign=G&utm_content=pandas-holiday-calendars
 - Currency Settlement Holidays + FX Spot Dates 2000-2050 (T2 and 5 more currencies): https://buy.polar.sh/polar_cl_9Rkaup8QpzW7cYaFe9nRx0AEiUSxVLMzYyU1K23uuVP?utm_source=readme&utm_medium=readme&utm_campaign=Q&utm_content=pandas-holiday-calendars
 
+### Using the paid files with pandas
+
+The FX and exchange sets are CSV files (plus SQLite and JSON). Their holiday files have a `date` column, so it plugs into the same `CustomBusinessDay` you use above:
+
+```python
+import pandas as pd
+from pandas.tseries.offsets import CustomBusinessDay
+
+# Currency Settlement Holidays (T2 = currency "EUR", England and Wales = "GBP")
+h = pd.read_csv("fx-settlement-calendars/data/settlement_holidays.csv", parse_dates=["date"])
+t2 = CustomBusinessDay(holidays=h.loc[h.currency == "EUR", "date"])
+gbp = CustomBusinessDay(holidays=h.loc[h.currency == "GBP", "date"])
+pd.Timestamp("2029-03-29") + 1 * t2   # Timestamp('2029-04-03'): Good Friday and Easter Monday 2029
+pd.Timestamp("2035-12-24") + 1 * gbp  # Timestamp('2035-12-27')
+
+# World Stock Exchange Holidays (status is closed, early_close or late_open)
+x = pd.read_csv("world-exchange-holidays/data/exchange_holidays.csv", parse_dates=["date"])
+lse = CustomBusinessDay(holidays=x.loc[(x.mic == "XLON") & (x.status == "closed"), "date"])
+pd.Timestamp("2030-12-24") + 1 * lse  # Timestamp('2030-12-27')
+```
+
+Each set has a `coverage.csv` listing every year as covered or not (with the reason). The same pandas warning applies: filter your date range to covered years.
+
 ## License
 
 Code: MIT (see LICENSE). Holiday data is derived from the `holidays` library (MIT) and checked against QuantLib. Source and issues: https://github.com/plainfoldhq/pandas-holiday-calendars. Contact: plainfoldhq@proton.me. Brand: Plainfold.
