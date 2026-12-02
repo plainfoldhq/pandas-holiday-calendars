@@ -157,7 +157,7 @@ Holiday calendars are republished by authorities and can change. Check the offic
 
 These are paid products by Plainfold:
 
-- World Public Holidays 2000-2050 (156 countries + 61 subdivisions): https://buy.polar.sh/polar_cl_GyNejNT1XIOvB0AyazglLeeinrcYHfdmPngZm1qqqg0?utm_source=readme&utm_medium=readme&utm_campaign=H&utm_content=pandas-holiday-calendars
+- World Public Holidays 2000-2050 (157 countries + 61 subdivisions): https://buy.polar.sh/polar_cl_GyNejNT1XIOvB0AyazglLeeinrcYHfdmPngZm1qqqg0?utm_source=readme&utm_medium=readme&utm_campaign=H&utm_content=pandas-holiday-calendars
 - World Stock Exchange Holidays + Trading Hours 2000-2050 (24 exchanges): https://buy.polar.sh/polar_cl_8VwWMpQhsLCYXsPRdkmYGjbJzuzlHQB9Ul3GC3dlJW7?utm_source=readme&utm_medium=readme&utm_campaign=G&utm_content=pandas-holiday-calendars
 - Currency Settlement Holidays + FX Spot Dates 2000-2050 (T2 and 5 more currencies): https://buy.polar.sh/polar_cl_9Rkaup8QpzW7cYaFe9nRx0AEiUSxVLMzYyU1K23uuVP?utm_source=readme&utm_medium=readme&utm_campaign=Q&utm_content=pandas-holiday-calendars
 
