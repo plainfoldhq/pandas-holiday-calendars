@@ -16,36 +16,41 @@ from pandas_holiday_calendars import (EuroT2Calendar, NYSECalendar, USFederalCal
 class Readme(unittest.TestCase):
     def test_add_business_days(self):
         nyse = business_day(NYSECalendar)
-        self.assertEqual(pd.Timestamp("2026-07-02") + 1 * nyse, pd.Timestamp("2026-07-06"))
-        self.assertEqual(pd.Timestamp("2026-11-24") + 3 * nyse, pd.Timestamp("2026-11-30"))
+        self.assertEqual(pd.Timestamp("2027-07-02") + 1 * nyse, pd.Timestamp("2027-07-06"))
+        self.assertEqual(pd.Timestamp("2027-11-23") + 3 * nyse, pd.Timestamp("2027-11-29"))
+        self.assertEqual(pd.Timestamp("2027-07-06") - 1 * nyse, pd.Timestamp("2027-07-02"))
 
     def test_count_between(self):
         bc = busdaycalendar("NYSECalendar")
-        self.assertEqual(np.busday_count("2026-12-01", "2027-01-01", busdaycal=bc), 22)
-        self.assertFalse(np.is_busday("2026-12-25", busdaycal=bc))
-        self.assertEqual(str(np.busday_offset("2026-12-24", 1, busdaycal=bc)), "2026-12-28")
+        self.assertEqual(np.busday_count("2027-12-01", "2028-01-01", busdaycal=bc), 22)
+        self.assertFalse(np.is_busday("2027-12-24", busdaycal=bc))
+        self.assertEqual(str(np.busday_offset("2027-12-23", 1, busdaycal=bc)), "2027-12-27")
 
     def test_date_range(self):
-        r = pd.bdate_range("2026-12-21", "2027-01-05", freq=business_day(NYSECalendar))
+        r = pd.bdate_range("2027-12-20", "2028-01-05", freq=business_day(NYSECalendar))
         self.assertEqual(list(r.strftime("%Y-%m-%d")), [
-            "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-28",
-            "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-04", "2027-01-05"])
+            "2027-12-20", "2027-12-21", "2027-12-22", "2027-12-23", "2027-12-27", "2027-12-28",
+            "2027-12-29", "2027-12-30", "2027-12-31", "2028-01-03", "2028-01-04", "2028-01-05"])
 
     def test_month_end(self):
-        me = pd.date_range("2026-01-01", "2026-12-31", freq=CBMonthEnd(calendar=NYSECalendar()))
+        me = pd.date_range("2027-01-01", "2027-12-31", freq=CBMonthEnd(calendar=NYSECalendar()))
         self.assertEqual(me.strftime("%Y-%m-%d").tolist(), [
-            "2026-01-30", "2026-02-27", "2026-03-31", "2026-04-30", "2026-05-29", "2026-06-30",
-            "2026-07-31", "2026-08-31", "2026-09-30", "2026-10-30", "2026-11-30", "2026-12-31"])
+            "2027-01-29", "2027-02-26", "2027-03-31", "2027-04-30", "2027-05-28", "2027-06-30",
+            "2027-07-30", "2027-08-31", "2027-09-30", "2027-10-29", "2027-11-30", "2027-12-31"])
+        names = NYSECalendar().holidays("2027-01-01", "2027-12-31", return_name=True)
+        self.assertEqual(names[pd.Timestamp("2027-03-26")], "Good Friday")
+        self.assertEqual(names[pd.Timestamp("2027-07-05")], "Independence Day (observed)")
+        self.assertEqual(len(names), 10)
 
     def test_union(self):
-        span = ("2026-01-01", "2028-12-31")
+        span = ("2027-01-01", "2029-12-31")
         both = NYSECalendar().holidays(*span).union(EuroT2Calendar().holidays(*span))
-        self.assertEqual(len(both), 35)
+        self.assertEqual(len(both), 36)
         x, nyse = CustomBusinessDay(holidays=both), business_day(NYSECalendar)
-        self.assertEqual(pd.Timestamp("2026-04-02") + 1 * nyse, pd.Timestamp("2026-04-06"))
-        self.assertEqual(pd.Timestamp("2026-04-02") + 1 * x, pd.Timestamp("2026-04-07"))
-        self.assertEqual(pd.Timestamp("2026-04-30") + 1 * nyse, pd.Timestamp("2026-05-01"))
-        self.assertEqual(pd.Timestamp("2026-04-30") + 1 * x, pd.Timestamp("2026-05-04"))
+        self.assertEqual(pd.Timestamp("2027-03-25") + 1 * nyse, pd.Timestamp("2027-03-29"))
+        self.assertEqual(pd.Timestamp("2027-03-25") + 1 * x, pd.Timestamp("2027-03-30"))
+        self.assertEqual(pd.Timestamp("2028-04-28") + 1 * nyse, pd.Timestamp("2028-05-01"))
+        self.assertEqual(pd.Timestamp("2028-04-28") + 1 * x, pd.Timestamp("2028-05-02"))
 
     def test_pandas_builtin_us_federal(self):
         ours = USFederalCalendar().holidays("2000-01-01", "2050-12-31")
@@ -56,10 +61,10 @@ class Readme(unittest.TestCase):
 
     def test_coverage_warning(self):
         t2 = business_day("EuroT2Calendar")
-        self.assertEqual(pd.Timestamp("2029-04-02") - 1 * t2, pd.Timestamp("2029-03-30"))
+        self.assertEqual(pd.Timestamp("2030-04-22") - 1 * t2, pd.Timestamp("2030-04-19"))
         with self.assertRaises(ValueError) as cm:
-            check_range("EuroT2Calendar", "2026-01-01", "2029-06-30")
-        self.assertTrue(str(cm.exception).startswith("EuroT2Calendar covers 2026-2028; 2026-01-01..2029-06-30 is outside. The paid full set has "))
+            check_range("EuroT2Calendar", "2027-01-01", "2030-06-30")
+        self.assertTrue(str(cm.exception).startswith("EuroT2Calendar covers 2027-2029; 2027-01-01..2030-06-30 is outside. The paid full set has "))
 
 
 if __name__ == "__main__":

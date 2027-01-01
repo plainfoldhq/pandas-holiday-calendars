@@ -11,12 +11,13 @@ from datetime import date
 
 import holidays
 
+FIRST = 2027  # window FIRST..FIRST+2 for the UK and T2 lists; roll each January with site/window.py
 SOURCES = {
     "NYSECalendar": ((2000, 2050), lambda y: holidays.financial_holidays("XNYS", years=y)),
     "FederalReserveCalendar": ((2000, 2050), lambda y: holidays.financial_holidays("XFED", years=y)),
     "USFederalCalendar": ((2000, 2050), lambda y: holidays.country_holidays("US", years=y)),
-    "EnglandWalesCalendar": ((2026, 2028), lambda y: holidays.country_holidays("GB", subdiv="ENG", years=y)),
-    "EuroT2Calendar": ((2026, 2028), lambda y: holidays.financial_holidays("XECB", years=y)),
+    "EnglandWalesCalendar": ((FIRST, FIRST + 2), lambda y: holidays.country_holidays("GB", subdiv="ENG", years=y)),
+    "EuroT2Calendar": ((FIRST, FIRST + 2), lambda y: holidays.financial_holidays("XECB", years=y)),
 }
 HERE = os.path.dirname(os.path.abspath(__file__))
 # works from products/pandas-calendars/scripts (package in ../free) and from <repo>/scripts (package in ../src)

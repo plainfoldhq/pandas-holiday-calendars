@@ -7,8 +7,8 @@ Five pandas `AbstractHolidayCalendar` classes whose holiday dates are an **embed
 | `NYSECalendar` | NYSE full-day closures, incl. one-offs (2001-09-11 to 14, 2004-06-11, 2007-01-02, 2012-10-29/30, 2018-12-05, 2025-01-09). Early closes are not included | 2000-2050 |
 | `FederalReserveCalendar` | Federal Reserve Bank holidays (a holiday on a Saturday gives no weekday off) | 2000-2050 |
 | `USFederalCalendar` | US federal holidays as observed (Saturday to Friday, Sunday to Monday, so 2021-12-31 is the observed New Year's Day 2022); Juneteenth from 2021 | 2000-2050 |
-| `EnglandWalesCalendar` | England and Wales bank holidays, incl. substitute days | 2026-2028 |
-| `EuroT2Calendar` | Euro T2 (TARGET2) closing days | 2026-2028 |
+| `EnglandWalesCalendar` | England and Wales bank holidays, incl. substitute days | 2027-2029 |
+| `EuroT2Calendar` | Euro T2 (TARGET2) closing days | 2027-2029 |
 
 Only weekday closures are listed: a holiday that falls on a Saturday or Sunday and gives no weekday off is not in the data. `USFederalCalendar` excludes one-off executive-order closures (for example the 2018-12-05 and 2025-01-09 days of mourning, which are in `NYSECalendar`) and Inauguration Day (a holiday in the Washington DC area only).
 
@@ -27,7 +27,7 @@ import pandas as pd
 from pandas_holiday_calendars import NYSECalendar, business_day
 
 nyse = business_day(NYSECalendar)          # a pandas CustomBusinessDay; the class or its name "NYSECalendar" both work
-pd.Timestamp("2026-07-02") + 1 * nyse      # Timestamp('2026-07-06'): 2026-07-03 is Independence Day (observed)
+pd.Timestamp("2027-07-02") + 1 * nyse      # Timestamp('2027-07-06'): 2027-07-05 is Independence Day (observed)
 ```
 
 Helpers: `business_day(cal)` returns a `CustomBusinessDay`; `busdaycalendar(cal)` returns a `numpy.busdaycalendar`; `check_range(cal, start, end)` raises `ValueError` outside the covered years; `COVERAGE` maps each class name to `(first_year, last_year)`. `cal` is the class, an instance or its name string.
@@ -41,8 +41,8 @@ All snippets below are run as tests in `tests/test_readme.py`.
 ```python
 from pandas_holiday_calendars import NYSECalendar, business_day
 nyse = business_day(NYSECalendar)
-pd.Timestamp("2026-11-24") + 3 * nyse      # Timestamp('2026-11-30'): Thanksgiving is 2026-11-26
-pd.Timestamp("2026-07-06") - 1 * nyse      # Timestamp('2026-07-02')
+pd.Timestamp("2027-11-23") + 3 * nyse      # Timestamp('2027-11-29'): Thanksgiving is 2027-11-25
+pd.Timestamp("2027-07-06") - 1 * nyse      # Timestamp('2027-07-02')
 ```
 
 ### Business days between two dates (numpy)
@@ -51,9 +51,9 @@ pd.Timestamp("2026-07-06") - 1 * nyse      # Timestamp('2026-07-02')
 import numpy as np
 from pandas_holiday_calendars import busdaycalendar
 bc = busdaycalendar("NYSECalendar")
-np.busday_count("2026-12-01", "2027-01-01", busdaycal=bc)   # 22
-np.is_busday("2026-12-25", busdaycal=bc)                    # False
-np.busday_offset("2026-12-24", 1, busdaycal=bc)             # numpy.datetime64('2026-12-28')
+np.busday_count("2027-12-01", "2028-01-01", busdaycal=bc)   # 22
+np.is_busday("2027-12-24", busdaycal=bc)                    # False
+np.busday_offset("2027-12-23", 1, busdaycal=bc)             # numpy.datetime64('2027-12-27')
 ```
 
 `busday_count` counts the start date and excludes the end date.
@@ -61,25 +61,25 @@ np.busday_offset("2026-12-24", 1, busdaycal=bc)             # numpy.datetime64('
 ### Business-day date range
 
 ```python
-pd.bdate_range("2026-12-21", "2027-01-05", freq=nyse)
-# 2026-12-21 22 23 24, 2026-12-28 29 30 31, 2027-01-04 05  (10 days)
+pd.bdate_range("2027-12-20", "2028-01-05", freq=nyse)
+# 2027-12-20 21 22 23, 2027-12-27 28 29 30 31, 2028-01-03 04 05  (12 days)
 ```
 
 ### Last business day of the month
 
 ```python
 from pandas.tseries.offsets import CBMonthEnd
-pd.date_range("2026-01-01", "2026-12-31", freq=CBMonthEnd(calendar=NYSECalendar()))
-# 2026-01-30, 02-27, 03-31, 04-30, 05-29, 06-30, 07-31, 08-31, 09-30, 10-30, 11-30, 12-31
+pd.date_range("2027-01-01", "2027-12-31", freq=CBMonthEnd(calendar=NYSECalendar()))
+# 2027-01-29, 02-26, 03-31, 04-30, 05-28, 06-30, 07-30, 08-31, 09-30, 10-29, 11-30, 12-31
 ```
 
 ### Holiday names
 
 ```python
-NYSECalendar().holidays("2026-01-01", "2026-12-31", return_name=True)
-# 2026-04-03    Good Friday
-# 2026-07-03    Independence Day (observed)
-# ... (10 closures in 2026)
+NYSECalendar().holidays("2027-01-01", "2027-12-31", return_name=True)
+# 2027-03-26    Good Friday
+# 2027-07-05    Independence Day (observed)
+# ... (10 closures in 2027)
 NYSECalendar().holidays()          # no arguments: the whole covered range, 2000-2050 (490 dates)
 ```
 
@@ -95,12 +95,12 @@ get_calendar("EuroT2Calendar")     # importing the package registers all five cl
 ```python
 from pandas.tseries.offsets import CustomBusinessDay
 from pandas_holiday_calendars import EuroT2Calendar
-span = ("2026-01-01", "2028-12-31")          # the range both calendars cover
-both = NYSECalendar().holidays(*span).union(EuroT2Calendar().holidays(*span))   # 35 dates
+span = ("2027-01-01", "2029-12-31")          # the range both calendars cover
+both = NYSECalendar().holidays(*span).union(EuroT2Calendar().holidays(*span))   # 36 dates
 cross = CustomBusinessDay(holidays=both)
-pd.Timestamp("2026-04-02") + 1 * business_day(NYSECalendar)   # 2026-04-06 (NYSE closed Good Friday)
-pd.Timestamp("2026-04-02") + 1 * cross                        # 2026-04-07 (T2 also closed Easter Monday)
-pd.Timestamp("2026-04-30") + 1 * cross                        # 2026-05-04 (T2 closed 2026-05-01)
+pd.Timestamp("2027-03-25") + 1 * business_day(NYSECalendar)   # 2027-03-29 (NYSE closed Good Friday)
+pd.Timestamp("2027-03-25") + 1 * cross                        # 2027-03-30 (T2 also closed Easter Monday)
+pd.Timestamp("2028-04-28") + 1 * cross                        # 2028-05-02 (T2 closed 2028-05-01)
 ```
 
 ## Why not pandas' built-in `USFederalHolidayCalendar`?
@@ -109,18 +109,18 @@ pandas ships a rule-based `USFederalHolidayCalendar` only for US federal holiday
 
 ## Warning: dates outside the covered years
 
-pandas treats a year with no holiday data as a year **without holidays**. It does not warn. For example, Good Friday 2029-03-30 is a T2 closing day, but `EuroT2Calendar` stops at 2028:
+pandas treats a year with no holiday data as a year **without holidays**. It does not warn. For example, Good Friday 2030-04-19 is a T2 closing day, but `EuroT2Calendar` stops at 2029:
 
 ```python
-pd.Timestamp("2029-04-02") - 1 * business_day("EuroT2Calendar")   # Timestamp('2029-03-30'): wrong, that day is a T2 holiday
+pd.Timestamp("2030-04-22") - 1 * business_day("EuroT2Calendar")   # Timestamp('2030-04-19'): wrong, that day is a T2 holiday
 ```
 
 Guard your date range:
 
 ```python
 from pandas_holiday_calendars import check_range
-check_range("EuroT2Calendar", "2026-01-01", "2029-06-30")
-# ValueError: EuroT2Calendar covers 2026-2028; 2026-01-01..2029-06-30 is outside. The paid full set has ...
+check_range("EuroT2Calendar", "2027-01-01", "2030-06-30")
+# ValueError: EuroT2Calendar covers 2027-2029; 2027-01-01..2030-06-30 is outside. The paid full set has ...
 ```
 
 `check_range` returns `None` when the whole range is covered. For England and Wales and T2 the message also says when the paid FX settlement set has the missing years (it links only then); `python -m pandas_holiday_calendars info` prints the coverage of both. The package makes no network calls.
@@ -140,7 +140,7 @@ The dates are generated by `scripts/generate.py` (in the GitHub repo, not shippe
 | `FederalReserveCalendar` | 506 |
 | `USFederalCalendar` | 539 |
 | `EnglandWalesCalendar` | 24 |
-| `EuroT2Calendar` | 13 |
+| `EuroT2Calendar` | 14 |
 
 Holiday calendars are republished by authorities and can change. Check the official source for anything where a wrong date has a cost; this is not legal or financial advice.
 
@@ -173,7 +173,7 @@ from pandas.tseries.offsets import CustomBusinessDay
 h = pd.read_csv("fx-settlement-calendars/data/settlement_holidays.csv", parse_dates=["date"])
 t2 = CustomBusinessDay(holidays=h.loc[h.currency == "EUR", "date"])
 gbp = CustomBusinessDay(holidays=h.loc[h.currency == "GBP", "date"])
-pd.Timestamp("2029-03-29") + 1 * t2   # Timestamp('2029-04-03'): Good Friday and Easter Monday 2029
+pd.Timestamp("2030-04-18") + 1 * t2   # Timestamp('2030-04-23'): Good Friday and Easter Monday 2030
 pd.Timestamp("2035-12-24") + 1 * gbp  # Timestamp('2035-12-27')
 
 # World Stock Exchange Holidays (status is closed, early_close or late_open)

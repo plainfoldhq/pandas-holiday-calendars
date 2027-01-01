@@ -82,7 +82,7 @@ class Structure(unittest.TestCase):
     def test_counts(self):
         self.assertEqual({n: len(DATES[n]) for n in NAMES}, {
             "NYSECalendar": 490, "FederalReserveCalendar": 506, "USFederalCalendar": 539,
-            "EnglandWalesCalendar": 24, "EuroT2Calendar": 13})
+            "EnglandWalesCalendar": 24, "EuroT2Calendar": 14})
 
     def test_known_dates(self):
         nyse = {d for d, _ in DATES["NYSECalendar"]}

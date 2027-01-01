@@ -26,9 +26,9 @@ class Pandas(unittest.TestCase):
     def test_add_business_days(self):
         nyse = business_day(NYSECalendar)
         self.assertIsInstance(nyse, CustomBusinessDay)
-        self.assertEqual(pd.Timestamp("2026-07-02") + 1 * nyse, pd.Timestamp("2026-07-06"))
-        self.assertEqual(pd.Timestamp("2026-07-06") - 1 * nyse, pd.Timestamp("2026-07-02"))
-        self.assertEqual(pd.Timestamp("2026-11-24") + 3 * nyse, pd.Timestamp("2026-11-30"))
+        self.assertEqual(pd.Timestamp("2027-07-02") + 1 * nyse, pd.Timestamp("2027-07-06"))
+        self.assertEqual(pd.Timestamp("2027-07-06") - 1 * nyse, pd.Timestamp("2027-07-02"))
+        self.assertEqual(pd.Timestamp("2027-11-23") + 3 * nyse, pd.Timestamp("2027-11-29"))
         self.assertEqual(pd.Timestamp("2021-12-30") + 1 * business_day("USFederalCalendar"), pd.Timestamp("2022-01-03"))
 
     def test_bdate_range_equals_busday_count(self):
@@ -44,9 +44,9 @@ class Pandas(unittest.TestCase):
             self.assertIsInstance(get_calendar(name), getattr(phc, name))
 
     def test_return_name(self):
-        s = NYSECalendar().holidays("2026-01-01", "2026-12-31", return_name=True)
-        self.assertEqual(s[pd.Timestamp("2026-04-03")], "Good Friday")
-        self.assertEqual(s[pd.Timestamp("2026-07-03")], "Independence Day (observed)")
+        s = NYSECalendar().holidays("2027-01-01", "2027-12-31", return_name=True)
+        self.assertEqual(s[pd.Timestamp("2027-03-26")], "Good Friday")
+        self.assertEqual(s[pd.Timestamp("2027-07-05")], "Independence Day (observed)")
         self.assertEqual(len(s), 10)
         s = NYSECalendar().holidays("2001-09-10", "2001-09-15", return_name=True)
         self.assertEqual(list(s.index.strftime("%Y-%m-%d")), ["2001-09-11", "2001-09-12", "2001-09-13", "2001-09-14"])
@@ -60,18 +60,18 @@ class Pandas(unittest.TestCase):
 
     def test_check_range(self):
         check_range("NYSECalendar", "2000-01-01", "2050-12-31")
-        check_range(EnglandWalesCalendar, "2026-01-01", "2028-12-31")
+        check_range(EnglandWalesCalendar, "2027-01-01", "2029-12-31")
         for bad in [("1999-12-31", "2001-01-01"), ("2020-01-01", "2051-01-01")]:
             with self.assertRaises(ValueError):
                 check_range("NYSECalendar", *bad)
         with self.assertRaises(ValueError):
-            check_range("EuroT2Calendar", "2026-01-01", "2029-06-30")
+            check_range("EuroT2Calendar", "2027-01-01", "2030-06-30")
 
     def test_check_range_names_the_full_set_only_where_it_covers(self):
         from pandas_holiday_calendars import _full
         for cal in ("EuroT2Calendar", "EnglandWalesCalendar"):
             with self.assertRaises(ValueError) as cm:
-                check_range(cal, "2020-01-01", "2029-06-30")
+                check_range(cal, "2020-01-01", "2030-06-30")
             self.assertIn(_full.ERROR_URL, str(cm.exception))
         for cal, a, b in (("NYSECalendar", "2049-01-01", "2051-01-01"), ("EuroT2Calendar", "2050-01-01", "2051-01-01"),
                           ("FederalReserveCalendar", "1999-01-01", "2000-06-30")):
@@ -86,17 +86,17 @@ class Pandas(unittest.TestCase):
             self.assertIn(name, text)
         self.assertIn(_full.INFO_URL, text)
         for cur in ("GBP", "EUR"):
-            for y in range(2026, 2029):
+            for y in range(2027, 2030):
                 self.assertTrue(_full.covers(cur, y))
 
     def test_out_of_coverage_is_silent_in_pandas(self):
-        # why check_range exists: Good Friday 2029-03-30 is simply treated as a business day
-        self.assertEqual(pd.Timestamp("2029-04-02") - 1 * business_day("EuroT2Calendar"), pd.Timestamp("2029-03-30"))
+        # why check_range exists: Good Friday 2030-04-19 is simply treated as a business day
+        self.assertEqual(pd.Timestamp("2030-04-22") - 1 * business_day("EuroT2Calendar"), pd.Timestamp("2030-04-19"))
 
     def test_speed(self):
         import time
         t = time.time()
-        pd.bdate_range("2026-01-01", periods=1000, freq=business_day(NYSECalendar))
+        pd.bdate_range("2027-01-01", periods=1000, freq=business_day(NYSECalendar))
         self.assertLess(time.time() - t, 1.0)
 
 

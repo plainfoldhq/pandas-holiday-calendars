@@ -7,7 +7,7 @@ from pandas.tseries.offsets import CustomBusinessDay
 from . import _full
 from ._data import COVERAGE, DATES
 
-__version__ = "0.2.1"
+__version__ = "0.3.0"
 __all__ = ["NYSECalendar", "FederalReserveCalendar", "USFederalCalendar", "EnglandWalesCalendar",
            "EuroT2Calendar", "COVERAGE", "business_day", "busdaycalendar", "check_range", "info"]
 
@@ -30,8 +30,8 @@ def _make(name, doc):
 NYSECalendar = _make("NYSECalendar", "NYSE full-day closures 2000-2050 (early closes are not included).")
 FederalReserveCalendar = _make("FederalReserveCalendar", "Federal Reserve Bank holidays 2000-2050 (weekdays only).")
 USFederalCalendar = _make("USFederalCalendar", "US federal holidays as observed by OPM, 2000-2050 (no one-off executive-order closures).")
-EnglandWalesCalendar = _make("EnglandWalesCalendar", "England and Wales bank holidays 2026-2028 (incl. substitute days).")
-EuroT2Calendar = _make("EuroT2Calendar", "Euro T2 (TARGET2) closing days 2026-2028.")
+EnglandWalesCalendar = _make("EnglandWalesCalendar", "England and Wales bank holidays %d-%d (incl. substitute days)." % COVERAGE["EnglandWalesCalendar"])
+EuroT2Calendar = _make("EuroT2Calendar", "Euro T2 (TARGET2) closing days %d-%d." % COVERAGE["EuroT2Calendar"])
 _CALENDARS = {c.__name__: c for c in (NYSECalendar, FederalReserveCalendar, USFederalCalendar,
                                       EnglandWalesCalendar, EuroT2Calendar)}
 
